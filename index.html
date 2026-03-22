@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>华夏五千年 · 历史时间树</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08080c;--bg2:#0e0e14;--surface:#16161e;--surface2:#1e1e28;
+  --gold:#c9a84c;--gold-dim:#8a7433;--gold-bright:#e8c547;
+  --red:#a83232;--red-bright:#d44;
+  --text:#e8e0d0;--text-dim:#8a8278;--text-muted:#5a5650;
+  --border:#2a2820;--border-gold:rgba(201,168,76,.25);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Serif SC',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.7}
+body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E")}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+header{position:relative;z-index:2;text-align:center;padding:100px 20px 60px;background:linear-gradient(180deg,rgba(201,168,76,.06) 0%,transparent 100%)}
+header h1{font-size:clamp(2.4rem,6vw,4.5rem);font-weight:900;letter-spacing:.15em;color:var(--gold);text-shadow:0 0 40px rgba(201,168,76,.25),0 2px 4px rgba(0,0,0,.6);margin-bottom:12px}
+header h1 span{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:.45em;display:block;letter-spacing:.35em;color:var(--text-dim);margin-top:8px}
+header p{color:var(--text-dim);font-size:.95rem;letter-spacing:.1em}
+header .scroll-hint{margin-top:40px;color:var(--text-muted);font-size:.8rem;animation:bob 2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+.timeline-wrap{position:relative;z-index:2;max-width:900px;margin:0 auto;padding:0 24px 120px;perspective:1200px}
+.timeline-line{position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,var(--gold-dim) 80px,var(--gold-dim) calc(100% - 80px),transparent);transform:translateX(-50%)}
+
+.period-group{margin-bottom:10px}
+.period-label{text-align:center;padding:30px 0 10px;position:relative}
+.period-label span{display:inline-block;padding:6px 28px;font-size:.75rem;letter-spacing:.3em;color:var(--gold-dim);border:1px solid var(--border-gold);border-radius:20px;background:var(--bg);position:relative;z-index:1}
+
+.dynasty-node{position:relative;width:340px;margin:14px auto;cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.23,1,.32,1);animation:nodeIn .6s ease both}
+.dynasty-node:nth-child(odd){margin-right:auto;margin-left:calc(50% + 30px)}
+.dynasty-node:nth-child(even){margin-left:auto;margin-right:calc(50% + 30px)}
+@keyframes nodeIn{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.dynasty-node:hover{transform:scale(1.04) rotateY(-2deg) rotateX(1deg)}
+
+.dynasty-node::before{content:'';position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);transform:translateY(-50%);z-index:3;box-shadow:0 0 12px rgba(201,168,76,.4);transition:box-shadow .3s,transform .3s}
+.dynasty-node:nth-child(odd)::before{left:-37px}
+.dynasty-node:nth-child(even)::before{right:-37px}
+.dynasty-node:hover::before{box-shadow:0 0 20px rgba(201,168,76,.7);transform:translateY(-50%) scale(1.3)}
+.dynasty-node::after{content:'';position:absolute;top:50%;height:1px;width:24px;background:var(--gold-dim);transform:translateY(-50%)}
+.dynasty-node:nth-child(odd)::after{left:-24px}
+.dynasty-node:nth-child(even)::after{right:-24px}
+
+.dynasty-card{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:14px;padding:22px 24px;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.dynasty-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s}
+.dynasty-node:hover .dynasty-card{border-color:var(--border-gold);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(201,168,76,.08)}
+.dynasty-node:hover .dynasty-card::before{opacity:1}
+.dynasty-card .name{font-size:1.5rem;font-weight:700;color:var(--gold);letter-spacing:.08em;margin-bottom:2px}
+.dynasty-card .name-en{font-family:'Cormorant Garamond',serif;font-size:.85rem;color:var(--text-dim);font-weight:300;letter-spacing:.05em}
+.dynasty-card .time{font-size:.8rem;color:var(--text-muted);margin-top:6px;letter-spacing:.05em}
+.dynasty-card .brief{font-size:.82rem;color:var(--text-dim);margin-top:8px;line-height:1.6}
+.dynasty-card .emp-count{display:inline-block;margin-top:8px;font-size:.7rem;color:var(--gold-dim);padding:2px 10px;border:1px solid var(--border-gold);border-radius:10px}
+.dynasty-card .click-hint{position:absolute;bottom:10px;right:16px;font-size:.65rem;color:var(--text-muted);letter-spacing:.1em;opacity:0;transition:opacity .3s}
+.dynasty-node:hover .click-hint{opacity:1}
+.dynasty-node.major{width:380px}
+.dynasty-node.major .dynasty-card{padding:26px 28px}
+.dynasty-node.major .name{font-size:1.7rem}
+
+/* ====== MODAL ====== */
+.modal-overlay{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal{background:linear-gradient(160deg,#141418,#1a1a22);border:1px solid var(--border-gold);border-radius:20px;width:min(640px,92vw);max-height:88vh;overflow-y:auto;padding:40px 36px 30px;position:relative;transform:translateY(30px) scale(.95);transition:transform .45s cubic-bezier(.23,1,.32,1);box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 40px rgba(201,168,76,.08)}
+.modal-overlay.active .modal{transform:translateY(0) scale(1)}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:4px}
+.modal-close{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--text-dim);font-size:1.4rem;cursor:pointer;padding:4px 8px;transition:color .2s}
+.modal-close:hover{color:var(--gold)}
+
+.modal .m-name{font-size:2.2rem;font-weight:900;color:var(--gold);letter-spacing:.1em}
+.modal .m-name-en{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--text-dim);font-weight:300;margin-top:2px}
+.modal .m-period{font-size:.9rem;color:var(--red-bright);margin-top:10px;letter-spacing:.05em}
+.modal .m-info{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:20px;padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.m-info-item label{display:block;font-size:.65rem;color:var(--text-muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2px}
+.m-info-item span{font-size:.9rem;color:var(--text)}
+.modal .m-desc{margin-top:20px;font-size:.92rem;color:var(--text-dim);line-height:1.9;text-indent:2em}
+.modal .m-events{margin-top:16px}
+.modal .m-events h4{font-size:.75rem;color:var(--gold-dim);letter-spacing:.2em;margin-bottom:8px}
+.modal .m-events ul{list-style:none;padding:0}
+.modal .m-events li{padding:6px 0 6px 20px;position:relative;font-size:.85rem;color:var(--text-dim)}
+.modal .m-events li::before{content:'◆';position:absolute;left:0;color:var(--gold);font-size:.5rem;top:9px}
+.modal .m-figures{margin-top:16px}
+.modal .m-figures h4{font-size:.75rem;color:var(--gold-dim);letter-spacing:.2em;margin-bottom:8px}
+.figures-list{display:flex;flex-wrap:wrap;gap:8px}
+.figures-list span{padding:4px 14px;border:1px solid var(--border);border-radius:16px;font-size:.8rem;color:var(--text-dim);background:rgba(255,255,255,.02)}
+
+/* ====== EMPEROR LIST ====== */
+.emp-toggle{margin-top:24px;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;background:rgba(201,168,76,.04);border:1px solid var(--border);cursor:pointer;transition:all .3s;user-select:none}
+.emp-toggle:hover{border-color:var(--border-gold);background:rgba(201,168,76,.08)}
+.emp-toggle .emp-ico{font-size:1.1rem}
+.emp-toggle .emp-lbl{font-size:.9rem;color:var(--text);flex:1}
+.emp-toggle .emp-cnt{font-size:.75rem;color:var(--gold);padding:2px 10px;border:1px solid var(--border-gold);border-radius:10px}
+.emp-toggle .emp-arr{color:var(--text-muted);font-size:.8rem;transition:transform .3s}
+.emp-toggle.open .emp-arr{transform:rotate(180deg)}
+
+.emp-list{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.23,1,.32,1),opacity .3s;opacity:0}
+.emp-list.open{max-height:5000px;opacity:1}
+.emp-list-inner{padding:10px 0 6px}
+.emp-section{margin-bottom:8px}
+.emp-section-title{font-size:.72rem;color:var(--gold-dim);letter-spacing:.15em;padding:6px 0 4px;border-bottom:1px solid rgba(201,168,76,.1);margin-bottom:4px}
+.emp-row{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:8px;cursor:pointer;transition:background .2s;position:relative}
+.emp-row:hover{background:rgba(201,168,76,.06)}
+.emp-row.founder{background:rgba(201,168,76,.05)}
+.emp-row.founder .emp-nm{color:var(--gold);font-weight:700}
+.emp-badge{display:inline-block;font-size:.55rem;padding:1px 6px;border-radius:4px;background:var(--gold);color:var(--bg);font-weight:700;letter-spacing:.05em;flex-shrink:0}
+.emp-nm{font-size:.88rem;color:var(--text);min-width:80px}
+.emp-yr{font-size:.72rem;color:var(--text-muted)}
+.emp-note{font-size:.65rem;color:var(--gold-dim);margin-left:auto;white-space:nowrap}
+.emp-detail{display:none;padding:10px 12px 10px 22px;margin:2px 0 4px;background:rgba(201,168,76,.03);border-radius:8px;border-left:2px solid var(--gold-dim);font-size:.8rem;color:var(--text-dim);line-height:1.7;animation:fadeIn .3s ease}
+.emp-detail.open{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ====== MUSIC BAR ====== */
+.music-bar{margin-top:24px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:12px;background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.03));border:1px solid var(--border-gold)}
+.btn-play{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:var(--gold);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0}
+.btn-play:hover{background:var(--gold);color:var(--bg)}
+.btn-play.playing{background:var(--gold);color:var(--bg);animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,.4)}50%{box-shadow:0 0 0 10px rgba(201,168,76,0)}}
+.music-info{flex:1;min-width:0}
+.music-info .music-title{font-size:.85rem;color:var(--text)}
+.music-info .music-sub{font-size:.7rem;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-vol{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.music-vol input[type=range]{width:70px;-webkit-appearance:none;height:3px;border-radius:3px;background:var(--border);outline:none}
+.music-vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);cursor:pointer}
+.music-vol label{font-size:.7rem;color:var(--text-muted)}
+
+footer{position:relative;z-index:2;text-align:center;padding:40px 20px 60px;color:var(--text-muted);font-size:.75rem;letter-spacing:.1em}
+
+@media(max-width:700px){
+  .timeline-line{left:24px}
+  .dynasty-node,.dynasty-node.major{width:calc(100% - 60px);margin-left:52px!important;margin-right:0!important}
+  .dynasty-node::before{left:-34px!important;right:auto!important}
+  .dynasty-node::after{left:-20px!important;right:auto!important}
+  .modal .m-info{grid-template-columns:1fr}
+  header{padding:70px 16px 40px}
+  .modal{padding:30px 20px 20px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>
+  <h1>华夏五千年<span>A Journey Through 5,000 Years of Chinese History</span></h1>
+  <p>点击朝代 · 聆听古韵 · 漫游历史长河</p>
+  <div class="scroll-hint">↓ 向下探索 ↓</div>
+</header>
+
+<main class="timeline-wrap" id="timeline">
+  <div class="timeline-line"></div>
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer>华夏五千年 · 历史时间树 — 以音为引，以史为鉴</footer>
+
+<script>
+/* ============================================================
+   EMPEROR DATA
+   ============================================================ */
+const EMPERORS = {
+  xia: [
+    ['禹','约前2070-前2062','治水功臣，建立夏朝','开国'],
+    ['启','约前2062-前2025','开创世袭制，甘之战灭有扈氏'],
+    ['太康','约前2025-前2002','失国，后羿代夏'],
+    ['仲康','约前2002-前1990'],
+    ['相','约前1990-前1967'],
+    ['少康','约前1967-前1925','少康中兴，恢复夏朝'],
+    ['杼','约前1925-前1903'],
+    ['槐','约前1903-前1878'],
+    ['芒','约前1878-前1856'],
+    ['泄','约前1856-前1835'],
+    ['不降','约前1835-前1784'],
+    ['扃','约前1784-前1763'],
+    ['廑','约前1763-前1746'],
+    ['孔甲','约前1746-前1716','好鬼神，诸侯叛之'],
+    ['皋','约前1716-前1704'],
+    ['发','约前1704-前1684'],
+    ['桀','约前1684-前1600','暴虐无道，商汤灭夏']
+  ],
+  shang: [
+    ['汤','约前1600-前1588','鸣条之战灭夏，建立商朝','开国'],
+    ['外丙','约前1588-前1584'],
+    ['仲壬','约前1584-前1580'],
+    ['太甲','约前1580-前1553','伊尹放太甲，后复位'],
+    ['沃丁','约前1553-前1530'],
+    ['太庚','约前1530-前1510'],
+    ['小甲','约前1510-前1494'],
+    ['雍己','约前1494-前1480'],
+    ['太戊','约前1480-前1419','中宗太戊，中兴之主'],
+    ['仲丁','约前1419-前1402'],
+    ['外壬','约前1402-前1388'],
+    ['河亶甲','约前1388-前1376'],
+    ['祖乙','约前1376-前1357'],
+    ['祖辛','约前1357-前1343'],
+    ['沃甲','约前1343-前1325'],
+    ['祖丁','约前1325-前1310'],
+    ['南庚','约前1310-前1297'],
+    ['阳甲','约前1297-前1284'],
+    ['盘庚','约前1284-前1266','迁都于殷，中兴商朝'],
+    ['小辛','约前1266-前1254'],
+    ['小乙','约前1254-前1244'],
+    ['武丁','约前1244-前1192','武丁中兴，妇好征伐'],
+    ['祖庚','约前1192-前1182'],
+    ['祖甲','约前1182-前1156'],
+    ['廪辛','约前1156-前1150'],
+    ['庚丁','约前1150-前1136'],
+    ['武乙','约前1136-前1112'],
+    ['文丁','约前1112-前1102'],
+    ['帝乙','约前1102-前1076'],
+    ['纣','约前1076-前1046','暴虐无道，牧野之战亡国']
+  ],
+  zhou: [
+    ['武王姬发','前1046-前1043','牧野之战灭商，建立周朝','开国'],
+    ['成王姬诵','前1043-前1021','周公摄政，制礼作乐'],
+    ['康王姬钊','前1021-前996','成康之治'],
+    ['昭王姬瑕','前996-前977','南征荆楚，溺死汉水'],
+    ['穆王姬满','前977-前922','西征犬戎，见西王母'],
+    ['共王姬繄扈','前922-前900'],
+    ['懿王姬囏','前900-前892'],
+    ['孝王姬辟方','前892-前886'],
+    ['夷王姬燮','前886-前878'],
+    ['厉王姬胡','前878-前841','国人暴动，出奔于彘'],
+    ['共和行政','前841-前828','周召共和'],
+    ['宣王姬静','前828-前782','宣王中兴'],
+    ['幽王姬宫湦','前782-前771','烽火戏诸侯，西周灭亡'],
+    ['平王姬宜臼','前770-前720','东迁洛邑，东周开始'],
+    ['桓王姬林','前720-前697'],
+    ['庄王姬佗','前696-前682'],
+    ['惠王姬阆','前677-前652'],
+    ['襄王姬郑','前652-前619'],
+    ['定王姬瑜','前612-前586'],
+    ['灵王姬泄心','前572-前545'],
+    ['景王姬贵','前545-前520'],
+    ['敬王姬匄','前520-前476'],
+    ['威烈王姬午','前426-前402','三家分晋'],
+    ['赧王姬延','前315-前256','秦灭周，周朝灭亡']
+  ],
+  qin: [
+    ['秦始皇嬴政','前221-前210','统一六国，建立帝制，书同文车同轨','开国'],
+    ['秦二世胡亥','前210-前207','赵高专权，指鹿为马'],
+    ['秦王子婴','前207','在位46天，降刘邦']
+  ],
+  han: [
+    ['汉高祖刘邦','前202-前195','楚汉争霸建立汉朝，约法三章','开国'],
+    ['汉惠帝刘盈','前195-前188','仁弱之君，吕后专权'],
+    ['吕后称制','前188-前180','吕后临朝称制'],
+    ['汉文帝刘恒','前180-前157','文景之治开端，轻徭薄赋'],
+    ['汉景帝刘启','前157-前141','平定七国之乱，文景之治'],
+    ['汉武帝刘彻','前141-前87','罢黜百家、北击匈奴、张骞通西域','雄才大略'],
+    ['汉昭帝刘弗陵','前87-前74','霍光辅政'],
+    ['汉宣帝刘询','前74-前49','孝宣之治，设西域都护府','中兴'],
+    ['汉元帝刘奭','前49-前33','王昭君出塞'],
+    ['汉成帝刘骜','前33-前7','赵飞燕姐妹，外戚专权'],
+    ['汉哀帝刘欣','前7-前1','断袖之癖'],
+    ['汉平帝刘衎','前1-6'],
+    ['孺子婴','6-8','王莽摄政'],
+    ['新朝王莽','8-23','篡汉建新，托古改制'],
+    ['汉光武帝刘秀','25-57','光武中兴，重建汉朝','中兴'],
+    ['汉明帝刘庄','57-75','明章之治，佛教传入'],
+    ['汉章帝刘炟','75-88','明章之治'],
+    ['汉和帝刘肇','88-106','诛灭窦氏，亲政有为'],
+    ['汉安帝刘祜','106-125'],
+    ['汉顺帝刘保','125-144'],
+    ['汉桓帝刘志','146-168','党锢之祸'],
+    ['汉灵帝刘宏','168-189','黄巾起义，卖官鬻爵'],
+    ['汉献帝刘协','189-220','曹操挟天子以令诸侯，禅让曹丕']
+  ],
+  sanguo: [
+    ['魏文帝曹丕','220-226','篡汉建魏，九品中正制','开国'],
+    ['魏明帝曹叡','226-239','托孤司马懿'],
+    ['魏齐王曹芳','239-254','高平陵之变，司马氏掌权'],
+    ['魏高贵乡公曹髦','254-260','讨伐司马昭被杀'],
+    ['魏元帝曹奂','260-265','禅让司马炎'],
+    ['蜀昭烈帝刘备','221-223','建立蜀汉，白帝城托孤','开国'],
+    ['蜀后主刘禅','223-263','乐不思蜀，蜀汉灭亡'],
+    ['吴大帝孙权','229-252','建立东吴，开发江南','开国'],
+    ['吴会稽王孙亮','252-258'],
+    ['吴景帝孙休','258-264'],
+    ['吴末帝孙皓','264-280','暴虐亡国，西晋灭吴']
+  ],
+  jin: [
+    ['晋武帝司马炎','265-290','统一三国，建立西晋','开国'],
+    ['晋惠帝司马衷','290-306','何不食肉糜，八王之乱'],
+    ['晋怀帝司马炽','306-313','永嘉之乱'],
+    ['晋愍帝司马邺','313-316','西晋灭亡'],
+    ['晋元帝司马睿','317-322','衣冠南渡，建立东晋','中兴'],
+    ['晋明帝司马绍','322-325','平定王敦之乱'],
+    ['晋成帝司马衍','325-342'],
+    ['晋康帝司马岳','342-344'],
+    ['晋穆帝司马聃','344-361'],
+    ['晋哀帝司马丕','361-365'],
+    ['晋废帝司马奕','365-371'],
+    ['晋简文帝司马昱','371-372'],
+    ['晋孝武帝司马曜','372-396','淝水之战大败前秦'],
+    ['晋安帝司马德宗','396-418','白痴皇帝'],
+    ['晋恭帝司马德文','418-420','禅让刘裕，东晋灭亡']
+  ],
+  nanbeichao: [
+    ['宋武帝刘裕','420-422','代晋建宋，气吞万里如虎','开国'],
+    ['宋文帝刘义隆','424-453','元嘉之治'],
+    ['齐高帝萧道成','479-482','代宋建齐','开国'],
+    ['齐武帝萧赜','482-493','永明之治'],
+    ['梁武帝萧衍','502-549','代齐建梁，四次出家','开国'],
+    ['梁元帝萧绎','552-554'],
+    ['陈武帝陈霸先','557-559','代梁建陈','开国'],
+    ['陈后主陈叔宝','582-589','《玉树后庭花》，亡国之君'],
+    ['北魏道武帝拓跋珪','386-409','建立北魏','开国'],
+    ['北魏太武帝拓跋焘','423-452','统一北方'],
+    ['北魏孝文帝拓跋宏','471-499','孝文帝改革，全面汉化','千古一帝'],
+    ['东魏孝静帝元善见','534-550'],
+    ['西魏文帝元宝炬','535-551'],
+    ['北齐文宣帝高洋','550-559','代东魏建北齐','开国'],
+    ['北周武帝宇文邕','560-578','灭北齐，统一北方']
+  ],
+  sui: [
+    ['隋文帝杨坚','581-604','统一南北朝，开皇之治，创立科举','开国'],
+    ['隋炀帝杨广','604-618','开凿大运河，三征高句丽，亡国之君']
+  ],
+  tang: [
+    ['唐高祖李渊','618-626','晋阳起兵，建立唐朝','开国'],
+    ['唐太宗李世民','626-649','贞观之治，天可汗','千古一帝'],
+    ['唐高宗李治','649-683','灭西突厥、百济、高句丽'],
+    ['武则天','690-705','中国唯一女皇帝，改唐为周','千古一帝'],
+    ['唐中宗李显','684;705-710'],
+    ['唐睿宗李旦','684-690;710-712'],
+    ['唐玄宗李隆基','712-756','开元盛世，安史之乱','盛世转衰'],
+    ['唐肃宗李亨','756-762','平定安史之乱'],
+    ['唐代宗李豫','762-779'],
+    ['唐德宗李适','779-805'],
+    ['唐顺宗李诵','805','永贞革新'],
+    ['唐宪宗李纯','805-820','元和中兴','中兴'],
+    ['唐穆宗李恒','820-824'],
+    ['唐敬宗李湛','824-826'],
+    ['唐文宗李昂','826-840','甘露之变'],
+    ['唐武宗李炎','840-846','会昌灭佛'],
+    ['唐宣宗李忱','846-859','大中之治','中兴'],
+    ['唐懿宗李漼','859-873'],
+    ['唐僖宗李儇','873-888','黄巢起义'],
+    ['唐昭宗李晔','888-904'],
+    ['唐哀帝李柷','904-907','禅让朱温，唐朝灭亡']
+  ],
+  song: [
+    ['宋太祖赵匡胤','960-976','陈桥兵变，杯酒释兵权','开国'],
+    ['宋太宗赵光义','976-997','灭北汉，统一中原'],
+    ['宋真宗赵恒','997-1022','澶渊之盟'],
+    ['宋仁宗赵祯','1022-1063','仁宗盛治，包拯为官'],
+    ['宋英宗赵曙','1063-1067'],
+    ['宋神宗赵顼','1067-1085','王安石变法'],
+    ['宋哲宗赵煦','1085-1100','元祐更化'],
+    ['宋徽宗赵佶','1100-1125','书画大家，靖康之耻'],
+    ['宋钦宗赵桓','1125-1127','靖康之变，北宋灭亡'],
+    ['宋高宗赵构','1127-1162','建立南宋，杀岳飞','中兴'],
+    ['宋孝宗赵昚','1162-1189','隆兴北伐'],
+    ['宋光宗赵惇','1189-1194'],
+    ['宋宁宗赵扩','1194-1224','开禧北伐'],
+    ['宋理宗赵昀','1224-1264','联蒙灭金'],
+    ['宋度宗赵禥','1264-1274'],
+    ['宋恭帝赵㬎','1274-1276'],
+    ['宋端宗赵昰','1276-1278'],
+    ['宋末帝赵昺','1278-1279','崖山海战，宋朝灭亡']
+  ],
+  yuan: [
+    ['元世祖忽必烈','1271-1294','建立元朝，统一中国','开国'],
+    ['元成宗铁穆耳','1294-1307','守成之君'],
+    ['元武宗海山','1307-1311'],
+    ['元仁宗爱育黎拔力八达','1311-1320','恢复科举'],
+    ['元英宗硕德八剌','1320-1323','至治新政，南坡之变'],
+    ['元泰定帝也孙铁木儿','1323-1328'],
+    ['元文宗图帖睦尔','1328-1332'],
+    ['元惠宗妥懽帖睦尔','1333-1370','元末大乱，北逃大都']
+  ],
+  ming: [
+    ['明太祖朱元璋','1368-1398','驱逐蒙元，建立明朝，洪武之治','开国'],
+    ['明惠帝朱允炆','1398-1402','削藩失败，靖难之变'],
+    ['明成祖朱棣','1402-1424','靖难夺位，迁都北京，郑和下西洋','永乐盛世'],
+    ['明仁宗朱高炽','1424-1425','仁宣之治'],
+    ['明宣宗朱瞻基','1425-1435','仁宣之治，蟋蟀天子'],
+    ['明英宗朱祁镇','1435-1449;1457-1464','土木堡之变，夺门之变'],
+    ['明代宗朱祁钰','1449-1457','北京保卫战'],
+    ['明宪宗朱见深','1464-1487','成化犁庭'],
+    ['明孝宗朱祐樘','1487-1805','弘治中兴','中兴'],
+    ['明武宗朱厚照','1487-1521','豹房天子'],
+    ['明世宗朱厚熜','1521-1567','嘉靖大礼议，壬寅宫变'],
+    ['明穆宗朱载坖','1567-1572','隆庆开关'],
+    ['明神宗朱翊钧','1572-1620','万历三大征，三十年不上朝'],
+    ['明光宗朱常洛','1620','在位仅一月，红丸案'],
+    ['明熹宗朱由校','1620-1627','木匠天子，魏忠贤专权'],
+    ['明思宗朱由检','1627-1644','崇祯帝，煤山自缢，明朝灭亡']
+  ],
+    qing: [
+    ['清太祖努尔哈赤','1616-1626','建立后金，创立八旗','开国'],
+    ['清太宗皇太极','1626-1643','改国号为清'],
+    ['清世祖福临（顺治）','1643-1661','入关定鼎北京'],
+    ['清圣祖玄烨（康熙）','1661-1722','擒鳌拜、平三藩、收台湾、征噶尔丹','千古一帝'],
+    ['清世宗胤禛（雍正）','1722-1735','摊丁入亩，军机处'],
+    ['清高宗弘历（乾隆）','1735-1796','十全武功，编四库全书','盛世巅峰'],
+    ['清仁宗颙琰（嘉庆）','1796-1820','和珅跌倒'],
+    ['清宣宗旻宁（道光）','1820-1850','鸦片战争'],
+    ['清文宗奕詝（咸丰）','1850-1861','太平天国，英法联军'],
+    ['清穆宗载淳（同治）','1861-1875','同治中兴，洋务运动'],
+    ['清德宗载湉（光绪）','1875-1908','戊戌变法，庚子国变'],
+    ['溥仪（宣统）','1908-1912','末代皇帝，辛亥革命退位']
+  ],               // ← 加上 ] 和 ,
+  wanqing: [
+    ['道光帝旻宁','1820-1850','鸦片战争爆发，《南京条约》签订'],
+    ['咸丰帝奕詝','1850-1861','太平天国运动，英法联军火烧圆明园'],
+    ['慈禧太后（垂帘听政）','1861-1908','实际统治清朝近半个世纪'],
+    ['同治帝载淳','1861-1875','同治中兴，洋务运动兴起'],
+    ['光绪帝载湉','1875-1908','甲午战败，戊戌变法百日维新'],
+    ['宣统帝溥仪','1908-1912','末代皇帝，辛亥革命后退位']
+  ],               // ← 加上 ,
+  minguo: [
+    ['临时大总统孙中山','1912','建立中华民国，三民主义','开国'],
+    ['大总统袁世凯','1912-1916','逼清帝退位，窃取革命果实，称帝失败'],
+    ['国民政府主席/总统蒋介石','1928-1949','北伐统一，领导抗战，败退台湾'],
+    ['共产党创始人陈独秀','1921-1927','五四运动旗手，中共首任总书记'],
+    ['共产党领导人毛泽东','1935-1949','遵义会议确立领导地位'],
+    ['军委副主席周恩来','1927-1949','南昌起义，西安事变调停'],
+    ['红军总司令朱德','1928-1949','井冈山会师，八路军总指挥']
+  ],               // ← 加上 ,
+  prc: [
+    ['毛泽东','1949-1976','开国领袖，抗美援朝，两弹一星','开国'],
+    ['华国锋','1976-1981','过渡时期领导人'],
+    ['邓小平','1978-1997','改革开放总设计师，一国两制','改革开放'],
+    ['江泽民','1989-2002','三个代表，加入WTO'],
+    ['胡锦涛','2002-2012','科学发展观，北京奥运会'],
+    ['习近平','2012-至今','全面建成小康社会，脱贫攻坚，民族复兴']
+  ]                // ← 最后一个不需要逗号
+};
+
+
+/* ============================================================
+   DYNASTY DATA
+   ============================================================ */
+const dynasties = [
+  {id:'xia',name:'夏朝',nameEn:'Xia Dynasty',period:'约前2070 – 前1600',
+   founder:'禹（大禹）',capital:'阳城（今河南登封）',
+   figures:['大禹','启','少康','桀'],
+   events:['大禹治水','家天下开端','少康中兴'],
+   desc:'夏朝是中国史书记载的第一个世袭制朝代。大禹因治水功绩被推举为部落联盟首领，其子启继位后开创了"家天下"的世袭制度，标志着中国从原始部落社会进入奴隶制国家时代。',
+   music:{bpm:52,wave:'sine',notes:[
+     [261.6,.6],[329.6,.4],[392,.8],[329.6,.4],[293.7,.6],[261.6,1],
+     [220,.4],[261.6,.4],[329.6,.6],[392,.4],[440,.8],[392,.4],[329.6,1.2]
+   ],harm:1.5,drone:true},major:false},
+
+  {id:'shang',name:'商朝',nameEn:'Shang Dynasty',period:'约前1600 – 前1046',
+   founder:'汤',capital:'殷（今河南安阳）',
+   figures:['商汤','伊尹','盘庚','武丁','妇好','纣王'],
+   events:['鸣条之战灭夏','盘庚迁殷','甲骨文诞生','武丁中兴','牧野之战亡国'],
+   desc:'商朝是中国第一个有直接文字记载的朝代。甲骨文的出现标志着中国文字走向成熟。商代青铜器铸造技术达到巅峰，后母戊鼎等重器至今令人叹为观止。商人重鬼神、善占卜，形成了独特的神权政治体系。',
+   music:{bpm:48,wave:'triangle',notes:[
+     [392,.5],[440,.3],[523.3,.5],[587.3,.3],[659.3,.8],[523.3,.5],
+     [440,.5],[392,.8],[329.6,.5],[392,.3],[440,.5],[523.3,1]
+   ],harm:1.5,drone:true},major:false},
+
+  {id:'zhou',name:'周朝',nameEn:'Zhou Dynasty',period:'前1046 – 前256',
+   founder:'姬发（周武王）',capital:'镐京（今西安）→ 洛邑（今洛阳）',
+   figures:['周武王','周公旦','姜子牙','齐桓公','晋文公','孔子','老子','孙子','屈原','墨子','庄子','韩非子'],
+   events:['牧野之战','分封制与宗法制','周公制礼作乐','平王东迁','春秋五霸','战国七雄','百家争鸣','诸子百家'],
+   desc:'周朝是中国历史上存续最长的朝代，分为西周与东周（东周又含春秋、战国）。周公制礼作乐奠定了中华礼乐文明基础。春秋战国时期，礼崩乐坏却催生了百家争鸣——儒、道、墨、法、兵等诸子百家的思想至今深刻影响着中华文明乃至世界文化。',
+   music:{bpm:46,wave:'sine',notes:[
+     [261.6,.5],[293.7,.3],[329.6,.5],[392,.8],[440,.5],[523.3,.3],
+     [587.3,.5],[659.3,1],[523.3,.5],[440,.3],[392,.5],[329.6,.8],
+     [293.7,.5],[261.6,1.2]
+   ],harm:1.5,drone:true},major:true},
+
+  {id:'qin',name:'秦朝',nameEn:'Qin Dynasty',period:'前221 – 前207',
+   founder:'嬴政（秦始皇）',capital:'咸阳（今陕西咸阳）',
+   figures:['秦始皇','李斯','蒙恬','赵高','章邯','陈胜','吴广'],
+   events:['统一六国','书同文车同轨','修筑万里长城','焚书坑儒','修建灵渠','陈胜吴广起义'],
+   desc:'秦始皇嬴政横扫六合，建立了中国历史上第一个大一统的中央集权帝国。他统一文字、货币、度量衡，推行郡县制，修筑长城与驰道，奠定了此后两千年中国政治制度的基本框架。虽仅存十五年，其影响却贯穿整个中华文明史。',
+   music:{bpm:68,wave:'triangle',notes:[
+     [196,.3],[220,.2],[261.6,.3],[293.7,.5],[329.6,.3],[392,.5],
+     [440,.3],[523.3,.8],[440,.3],[392,.3],[329.6,.5],[293.7,.3],[261.6,1]
+   ],harm:1.5,drone:true},major:true},
+
+  {id:'han',name:'汉朝',nameEn:'Han Dynasty',period:'前206 – 220',
+   founder:'刘邦（汉高祖）',capital:'长安（今西安）→ 洛阳',
+   figures:['汉高祖','吕后','汉武帝','张骞','卫青','霍去病','司马迁','班超','蔡伦','张衡','董仲舒','王昭君'],
+   events:['楚汉之争','文景之治','罢黜百家独尊儒术','张骞出使西域','开辟丝绸之路','北击匈奴','苏武牧羊','王莽篡汉','光武中兴','班超经营西域','蔡伦改进造纸术'],
+   desc:'汉朝是中国历史上最伟大的朝代之一，前后延续四百余年。汉武帝时期国力鼎盛，开疆拓土，开辟丝绸之路，使中华文明远播西域。"汉族""汉字""汉语"皆因汉朝而得名。汉代在科技、文化、艺术各方面都取得了辉煌成就，司马迁的《史记》更是开创了纪传体史书的先河。',
+   music:{bpm:62,wave:'sine',notes:[
+     [261.6,.4],[293.7,.3],[329.6,.4],[392,.6],[440,.4],[523.3,.3],
+     [587.3,.6],[659.3,.8],[587.3,.4],[523.3,.4],[440,.6],[392,.4],
+     [329.6,.3],[293.7,.4],[261.6,1]
+   ],harm:1.5,drone:false},major:true},
+
+  {id:'sanguo',name:'三国',nameEn:'Three Kingdoms',period:'220 – 280',
+   founder:'曹丕（魏）/ 刘备（蜀）/ 孙权（吴）',capital:'洛阳 / 成都 / 建业',
+   figures:['曹操','刘备','孙权','诸葛亮','关羽','张飞','赵云','周瑜','司马懿','马超','黄忠'],
+   events:['官渡之战','赤壁之战','三顾茅庐','七擒孟获','六出祁山','三家归晋'],
+   desc:'东汉末年，天下大乱，魏蜀吴三国鼎立。这是一个英雄辈出的时代——曹操的雄才大略、刘备的仁德宽厚、孙权的守成之能、诸葛亮的鞠躬尽瘁，共同演绎了中国历史上最波澜壮阔的英雄史诗。"滚滚长江东逝水，浪花淘尽英雄"，三国故事至今为人传颂。',
+   music:{bpm:50,wave:'triangle',notes:[
+     [220,.8],[261.6,.6],[293.7,.4],[329.6,.8],[392,1.2],
+     [329.6,.6],[293.7,.4],[261.6,.8],[220,1.2],
+     [196,.4],[220,.4],[261.6,.6],[293.7,.4],[329.6,.8],[392,.6],
+     [440,1],[392,.6],[329.6,.4],[293.7,.6],[261.6,1.2]
+   ],harm:1.5,drone:true},major:true},
+
+  {id:'jin',name:'晋朝',nameEn:'Jin Dynasty',period:'265 – 420',
+   founder:'司马炎',capital:'洛阳 → 建康（今南京）',
+   figures:['司马炎','王羲之','陶渊明','谢安','顾恺之','嵇康','祖逖'],
+   events:['三家归晋','八王之乱','五胡乱华','衣冠南渡','王羲之写兰亭序','淝水之战','陶渊明归隐'],
+   desc:'晋朝结束了三国分裂的局面，却因八王之乱迅速衰落，北方游牧民族趁虚而入，中原陷入长期战乱。晋室南渡后偏安江左，虽政治动荡，文化上却大放异彩——王羲之的书法、陶渊明的田园诗、顾恺之的绘画，成为中国文化史上的璀璨明珠。',
+   music:{bpm:44,wave:'sine',notes:[
+     [329.6,.6],[392,.4],[440,.8],[523.3,.6],[587.3,.4],[659.3,1],
+     [587.3,.6],[523.3,.4],[440,.8],[392,.6],[329.6,.4],[293.7,1.2]
+   ],harm:1.5,drone:false},major:false},
+
+  {id:'nanbeichao',name:'南北朝',nameEn:'Southern & Northern Dynasties',period:'420 – 589',
+   founder:'刘裕（南朝宋）',capital:'建康（南朝）/ 平城·洛阳（北朝）',
+   figures:['刘裕','拓跋宏（孝文帝）','萧衍','祖冲之','郦道元','贾思勰','萧道成','陈霸先'],
+   events:['北魏孝文帝改革','南朝四代更迭','祖冲之算圆周率','郦道元著水经注','云冈石窟开凿','龙门石窟开凿'],
+   desc:'南北朝是中国历史上政权更迭最频繁的时期。南方经历宋齐梁陈四朝，北方则由鲜卑族建立的北魏统一后又分裂。尽管战乱不断，这一时期的文化交融却极为深刻——北魏孝文帝推行汉化改革，促进了民族大融合，为隋唐的统一奠定了基础。',
+   music:{bpm:54,wave:'sine',notes:[
+     [293.7,.4],[329.6,.3],[392,.5],[440,.3],[523.3,.6],[587.3,.4],
+     [523.3,.5],[440,.3],[392,.5],[329.6,.4],[293.7,.6],[261.6,1]
+   ],harm:1.5,drone:false},major:false},
+
+  {id:'sui',name:'隋朝',nameEn:'Sui Dynasty',period:'581 – 618',
+   founder:'杨坚（隋文帝）',capital:'大兴（今西安）→ 洛阳',
+   figures:['隋文帝','隋炀帝','杨素','宇文恺'],
+   events:['统一南北朝','开凿大运河','创立科举制度','三征高句丽','隋末农民起义'],
+   desc:'隋朝结束了近三百年的分裂局面，再次统一天下。隋文帝开创"开皇之治"，创立科举制度打破门阀垄断；隋炀帝开凿贯通南北的大运河，至今仍是世界上最伟大的水利工程之一。然而穷奢极欲、三征高句丽，终致隋朝二世而亡，与秦朝命运惊人相似。',
+   music:{bpm:60,wave:'triangle',notes:[
+     [261.6,.4],[329.6,.3],[392,.5],[440,.3],[523.3,.6],[587.3,.8],
+     [523.3,.4],[440,.4],[392,.5],[329.6,.3],[293.7,.5],[261.6,1]
+   ],harm:1.5,drone:true},major:false},
+
+  {id:'tang',name:'唐朝',nameEn:'Tang Dynasty',period:'618 – 907',
+   founder:'李渊（唐高祖）',capital:'长安（今西安）',
+   figures:['唐太宗','武则天','唐玄宗','李白','杜甫','白居易','王维','玄奘','鉴真','吴道子','颜真卿','杜牧','李商隐','杨贵妃'],
+   events:['贞观之治','玄奘西行取经','文成公主入藏','开元盛世','安史之乱','鉴真东渡','黄巢起义'],
+   desc:'唐朝是中国历史上最辉煌的朝代之一，也是当时世界上最强盛的文明。贞观之治与开元盛世将中华文明推向巅峰，长安城是国际化大都会，万国来朝。唐诗更是中国文学的最高峰——李白的豪放飘逸、杜甫的沉郁顿挫、白居易的平易近人，千百年来传唱不衰。',
+   music:{bpm:66,wave:'sine',notes:[
+     [261.6,.3],[293.7,.2],[329.6,.3],[349.2,.2],[392,.5],[440,.3],[523.3,.3],
+     [587.3,.5],[659.3,.7],
+     [587.3,.3],[523.3,.3],[440,.5],[392,.3],[349.2,.3],[329.6,.5],
+     [293.7,.3],[261.6,.8]
+   ],harm:1.5,drone:false},major:true},
+
+  {id:'song',name:'宋朝',nameEn:'Song Dynasty',period:'960 – 1279',
+   founder:'赵匡胤（宋太祖）',capital:'开封（北宋）→ 临安（今杭州，南宋）',
+   figures:['宋太祖','王安石','苏轼','司马光','岳飞','辛弃疾','李清照','朱熹','沈括','毕昇','陆游','范仲淹'],
+   events:['陈桥兵变','杯酒释兵权','王安石变法','靖康之变','岳飞抗金','毕昇发明活字印刷','程朱理学'],
+   desc:'宋朝是中国历史上经济最繁荣、科技最发达、文化最昌盛的朝代之一。尽管军事上积弱，宋朝的GDP占当时全球的半数以上。宋词与唐诗并称双璧，苏轼的豪放、李清照的婉约各有千秋。毕昇发明活字印刷、沈括著《梦溪笔谈》，科技成就领先世界。',
+   music:{bpm:58,wave:'sine',notes:[
+     [329.6,.4],[392,.3],[440,.5],[523.3,.4],[587.3,.6],[659.3,.4],
+     [784,.8],
+     [659.3,.4],[587.3,.3],[523.3,.5],[440,.4],[392,.6],[329.6,1]
+   ],harm:1.5,drone:false},major:true},
+
+  {id:'yuan',name:'元朝',nameEn:'Yuan Dynasty',period:'1271 – 1368',
+   founder:'忽必烈',capital:'大都（今北京）',
+   figures:['忽必烈','关汉卿','马可·波罗','郭守敬','赵孟頫','黄道婆'],
+   events:['蒙古帝国统一','定都大都','马可·波罗来华','元曲兴盛','郭守敬编授时历','红巾军起义'],
+   desc:'元朝是蒙古族建立的大一统王朝，疆域横跨欧亚大陆，是历史上版图最大的朝代之一。元代促进了东西方文化交流，马可·波罗的游记让欧洲人第一次认识了东方的繁华。元曲（杂剧）在此时蓬勃发展，关汉卿的《窦娥冤》成为中国戏剧史上的经典。',
+   music:{bpm:64,wave:'triangle',notes:[
+     [196,.4],[261.6,.3],[293.7,.5],[392,.4],[440,.6],[523.3,.4],
+     [440,.5],[392,.3],[293.7,.5],[261.6,.4],[196,.8],
+     [220,.4],[293.7,.3],[392,.5],[440,.8]
+   ],harm:1.5,drone:true},major:true},
+
+  {id:'ming',name:'明朝',nameEn:'Ming Dynasty',period:'1368 – 1644',
+   founder:'朱元璋（明太祖）',capital:'南京 → 北京',
+   figures:['朱元璋','朱棣','郑和','于谦','王阳明','张居正','戚继光','李时珍','徐霞客','唐伯虎','施耐庵','罗贯中','吴承恩'],
+   events:['洪武之治','靖难之役','郑和七下西洋','永乐大典','土木堡之变','戚继光抗倭','万历中兴','李自成攻入北京'],
+   desc:'明朝是中国最后一个由汉族建立的大一统王朝。郑和七下西洋展示了强大的海上力量，《永乐大典》是世界上最大的百科全书。王阳明的心学深刻影响了东亚思想界。明代小说四大名著中的三部（《三国演义》《水浒传》《西游记》）均成书于此时。',
+   music:{bpm:56,wave:'sine',notes:[
+     [261.6,.4],[293.7,.3],[329.6,.4],[392,.5],[440,.4],[523.3,.5],
+     [587.3,.4],[659.3,.8],
+     [587.3,.4],[523.3,.3],[440,.5],[392,.4],[329.6,.5],[293.7,.4],[261.6,1]
+   ],harm:1.5,drone:false},major:true},
+
+  {id:'qing',name:'清朝',nameEn:'Qing Dynasty',period:'1636 – 1912',
+   founder:'皇太极（奠基）/ 努尔哈赤',capital:'北京',
+   figures:['康熙','雍正','乾隆','纪晓岚','曹雪芹','林则徐','曾国藩','李鸿章','左宗棠','康有为','孙中山'],
+   events:['康乾盛世','编纂四库全书','鸦片战争','太平天国运动','洋务运动','戊戌变法','辛亥革命','宣统退位'],
+   desc:'清朝是中国最后一个封建王朝。康雍乾三帝创造了持续一百三十余年的盛世，国土面积达到历史最大。然而闭关锁国使中国错过了工业革命的浪潮，鸦片战争后逐步沦为半殖民地半封建社会。从太平天国到辛亥革命，无数仁人志士前赴后继，最终终结了两千年的帝制。',
+   music:{bpm:56,wave:'sine',notes:[
+     [261.6,.3],[329.6,.2],[392,.3],[523.3,.5],[587.3,.3],[659.3,.2],
+     [784,.8],
+     [659.3,.3],[587.3,.3],[523.3,.5],[440,.3],[392,.3],[329.6,.5],
+     [293.7,.3],[261.6,1],
+     [196,.5],[261.6,.3],[329.6,.3],[392,.5],[523.3,1]
+   ],harm:1.5,drone:true},major:true},
+  {id:'wanqing',name:'晚清',nameEn:'Late Qing Dynasty',period:'1840 – 1912',
+   founder:'道光帝（鸦片战争时期）',capital:'北京',
+   figures:['道光帝','咸丰帝','慈禧太后','光绪帝','曾国藩','李鸿章','左宗棠','张之洞','林则徐','邓世昌','康有为','梁启超','谭嗣同','孙中山','黄兴','詹天佑','秋瑾'],
+   events:[
+  '1839年 虎门销烟',
+  '1840年 鸦片战争爆发',
+  '1842年 签订《南京条约》',
+  '1851年 太平天国运动',
+  '1856年 第二次鸦片战争',
+  '1860年 英法联军火烧圆明园',
+  '1861年 洋务运动兴起',
+  '1894年 甲午中日战争',
+  '1895年 签订《马关条约》',
+  '1898年 戊戌变法（百日维新）',
+  '1900年 义和团运动 / 八国联军侵华',
+  '1901年 签订《辛丑条约》',
+  '1905年 废除科举制度',
+  '1911年 辛亥革命',
+  '1912年 清帝退位'
+],
+   desc:'1840年鸦片战争的炮声，轰开了中国闭关锁国的大门，也开启了中华民族百年屈辱的近代史。从《南京条约》到《辛丑条约》，一纸纸不平等条约将中国推向半殖民地半封建社会的深渊。然而苦难也催生了觉醒——太平天国、洋务运动、戊戌变法、辛亥革命，无数仁人志士前赴后继探索救亡图存之路。虎门销烟的林则徐、"师夷长技以制夷"的魏源、变法图强的谭嗣同、驱除鞑虏的孙中山……正是这些先行者的血与泪，为中华民族的涅槃重生点燃了星星之火。',
+   music:{bpm:52,wave:'triangle',notes:[
+     [329.6,.5],[392,.3],[440,.5],[523.3,.8],[440,.5],[392,.3],
+     [329.6,.5],[293.7,.8],[261.6,.5],[293.7,.3],[329.6,.5],[392,1.2],
+     [440,.5],[523.3,.3],[587.3,.5],[523.3,.8],[440,.5],[392,.3],[329.6,1.5]
+   ],harm:1.5,drone:true},major:true},
+
+  {id:'minguo',name:'中华民国',nameEn:'Republic of China',period:'1912 – 1949',
+   founder:'孙中山（临时大总统）',capital:'南京 → 重庆（战时）',
+   figures:['孙中山','袁世凯','蔡锷','段祺瑞','蒋介石','李大钊','陈独秀','宋庆龄','张学良','杨虎城','蔡元培','鲁迅','胡适','朱德','周恩来','毛泽东','彭德怀','刘伯承','林彪','戴安澜','张自忠','左权'],
+  events:[
+  '1912年 中华民国成立，孙中山就任临时大总统',
+  '1915年 袁世凯称帝 / 护国运动',
+  '1919年 五四运动爆发',
+  '1921年 中国共产党成立（中共一大）',
+  '1924年 国共第一次合作 / 黄埔军校',
+  '1926年 北伐战争',
+  '1927年 南昌起义（8月1日）/ 秋收起义 / 井冈山根据地',
+  '1931年 九一八事变，日本侵占东北',
+  '1934年-1936年 红军二万五千里长征',
+  '1935年 遵义会议，确立毛泽东领导地位',
+  '1936年 西安事变',
+  '1937年 七七事变（卢沟桥事变），全面抗战爆发',
+  '1937年 淞沪会战 / 南京大屠杀（12月13日）',
+  '1938年 台儿庄大捷',
+  '1940年 百团大战',
+  '1941年 皖南事变',
+  '1945年 日本无条件投降（8月15日）/ 抗战胜利',
+  '1945年 重庆谈判',
+  '1946年 全面内战爆发',
+  '1948年-1949年 辽沈、淮海、平津三大战役',
+  '1949年 渡江战役 / 南京解放',
+  '1949年10月1日 中华人民共和国成立',
+  '—— 世界同期重大事件 ——',
+  '1914年-1918年 第一次世界大战',
+  '1929年 世界经济大萧条',
+  '1939年 第二次世界大战全面爆发',
+  '1941年 日本偷袭珍珠港（12月7日），太平洋战争爆发',
+  '1942年 斯大林格勒战役',
+  '1944年 诺曼底登陆',
+  '1945年 美国向广岛、长崎投下原子弹',
+  '1945年 联合国成立'
+],
+   desc:'辛亥革命推翻了两千年的封建帝制，建立了亚洲第一个共和国。然而新生的共和国历经磨难：袁世凯称帝、军阀混战、列强环伺。1919年五四运动唤醒了民族意识，1921年中国共产党诞生，中国革命面貌焕然一新。1937年全面抗战爆发，中华民族到了最危险的时候——淞沪会战、台儿庄大捷、百团大战……无数中华儿女用血肉筑起新的长城。14年浴血奋战，3500万同胞伤亡，中华民族终于赢得了抗日战争的伟大胜利。随后的解放战争中，人民选择了历史，1949年10月1日，天安门城楼上那一声庄严宣告，标志着中国人民从此站起来了。',
+   music:{bpm:64,wave:'triangle',notes:[
+     [261.6,.4],[293.7,.2],[329.6,.4],[392,.6],[440,.4],[523.3,.2],
+     [587.3,.4],[659.3,.8],
+     [587.3,.3],[523.3,.3],[440,.4],[392,.6],
+     [329.6,.4],[392,.2],[440,.4],[523.3,.6],[587.3,.4],[659.3,.8],
+     [784,.6],[659.3,.4],[587.3,.4],[523.3,1.2]
+   ],harm:1.5,drone:true},major:true},
+
+  {id:'prc',name:'中华人民共和国',nameEn:"People's Republic of China",period:'1949 – 至今',
+   founder:'毛泽东',capital:'北京',
+   figures:['毛泽东','周恩来','朱德','邓小平','刘少奇','彭德怀','钱学森','邓稼先','袁隆平','屠呦呦','雷锋','焦裕禄','王进喜','杨利伟'],
+   events:[
+  '1949年10月1日 开国大典',
+  '1950年-1953年 抗美援朝',
+  '1950年-1952年 土地改革',
+  '1953年-1957年 第一个五年计划',
+  '1956年 三大改造完成',
+  '1964年 第一颗原子弹爆炸成功',
+  '1967年 第一颗氢弹爆炸成功',
+  '1970年 第一颗人造卫星"东方红一号"发射成功',
+  '1971年 恢复联合国合法席位',
+  '1972年 尼克松访华 / 中美关系破冰',
+  '1978年 十一届三中全会 / 改革开放',
+  '1977年 恢复高考',
+  '1997年 香港回归',
+  '1999年 澳门回归',
+  '2001年 加入世界贸易组织（WTO）',
+  '2008年 北京奥运会',
+  '2010年 上海世博会 / 中国GDP超越日本成为世界第二',
+  '2020年 全面建成小康社会 / 脱贫攻坚战取得全面胜利',
+  '—— 世界同期重大事件 ——',
+  '1950年 朝鲜战争爆发',
+  '1957年 苏联发射第一颗人造卫星',
+  '1969年 人类首次登月（阿波罗11号）',
+  '1991年 苏联解体 / 冷战结束',
+  '2001年 美国9·11恐怖袭击事件',
+  '2008年 全球金融危机',
+  '2020年 新冠疫情全球大流行'
+],
+   desc:'1949年10月1日，毛泽东在天安门城楼向全世界庄严宣告："中华人民共和国中央人民政府今天成立了！"饱经沧桑的中华民族从此站起来了。从一穷二白到世界第二大经济体，从"东亚病夫"到屹立于世界民族之林——抗美援朝保家卫国、"两弹一星"铸就大国重器、改革开放春风化雨、脱贫攻坚千年梦圆。75年来，中国人民用勤劳和智慧书写了人类历史上最波澜壮阔的发展奇迹。今天的中国，正以崭新的姿态走向民族复兴的伟大征程。',
+   music:{bpm:68,wave:'sine',notes:[
+     [261.6,.3],[293.7,.3],[329.6,.3],[392,.6],
+     [440,.3],[523.3,.3],[587.3,.3],[659.3,.9],
+     [587.3,.3],[523.3,.3],[440,.3],[392,.6],
+     [329.6,.3],[392,.3],[440,.3],[523.3,.6],[587.3,.3],[659.3,.6],[784,1.2],
+     [523.3,.3],[587.3,.3],[659.3,.3],[784,.9]
+   ],harm:1.5,drone:false},major:true}
+];
+
+// TV drama reference names for each dynasty
+const TV_DRAMA = {
+  xia:'远古之音',shang:'殷商遗韵',
+  zhou:'《封神榜》《东周列国志》',
+  qin:'《大秦帝国》',han:'《汉武大帝》《大汉天子》',
+  sanguo:'《三国演义》· 滚滚长江东逝水',
+  jin:'《兰亭序》古韵',nanbeichao:'南北朝风',
+  sui:'《隋唐演义》',tang:'《贞观长歌》《大唐荣耀》',
+  song:'《水浒传》· 好汉歌 / 《大宋提刑官》',
+  yuan:'《成吉思汗》',ming:'《大明王朝1566》《朱元璋》',
+  qing:'《康熙王朝》· 向天再借五百年',
+  wanqing:'《走向共和》《林则徐》《甲午风云》《末代皇帝》',
+  minguo:'《觉醒年代》《长征》《亮剑》《潜伏》《人间正道是沧桑》',
+  prc:'《我和我的祖国》《外交风云》《功勋》《山海情》'
+
+};
+
+/* ============================================================
+   BUILD TIMELINE
+   ============================================================ */
+const timeline = document.getElementById('timeline');
+
+function buildTimeline(){
+  const groups = [
+    {label:'远古 · 先秦',ids:['xia','shang','zhou']},
+    {label:'秦 · 汉 · 三国',ids:['qin','han','sanguo']},
+    {label:'两晋 · 南北朝',ids:['jin','nanbeichao']},
+    {label:'隋 · 唐',ids:['sui','tang']},
+    {label:'宋 · 元',ids:['song','yuan']},
+    {label:'明 · 清',ids:['ming','qing']},
+    {label:'近代 · 现代',ids:['wanqing','minguo','prc']}
+  ];
+  let delay = 0;
+  groups.forEach(g=>{
+    const lbl = document.createElement('div');
+    lbl.className='period-label';
+    lbl.innerHTML=`<span>${g.label}</span>`;
+    timeline.appendChild(lbl);
+    g.ids.forEach(id=>{
+      const d = dynasties.find(x=>x.id===id);
+      if(!d) return;
+      const empCount = (EMPERORS[id]||[]).length;
+      const node = document.createElement('div');
+      node.className = 'dynasty-node' + (d.major?' major':'');
+      node.style.animationDelay = delay+'s';
+      node.dataset.id = d.id;
+      node.innerHTML = `
+        <div class="dynasty-card">
+          <div class="name">${d.name}</div>
+          <div class="name-en">${d.nameEn}</div>
+          <div class="time">${d.period}</div>
+          <div class="brief">${d.desc.slice(0,55)}…</div>
+          <div class="emp-count">👑 ${empCount}位君主</div>
+          <div class="click-hint">点击探索 →</div>
+        </div>`;
+      node.addEventListener('click',()=>openModal(d));
+      timeline.appendChild(node);
+      delay += 0.08;
+    });
+  });
+}
+buildTimeline();
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+const overlay = document.getElementById('modalOverlay');
+const modal = document.getElementById('modal');
+let currentDynasty = null;
+let empOpen = false;
+
+function openModal(d){
+  currentDynasty = d;
+  empOpen = false;
+  stopMusic();
+  const emps = EMPERORS[d.id]||[];
+  const drama = TV_DRAMA[d.id]||'';
+
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="m-name">${d.name}</div>
+    <div class="m-name-en">${d.nameEn}</div>
+    <div class="m-period">${d.period}</div>
+    <div class="m-info">
+      <div class="m-info-item"><label>开国者</label><span>${d.founder}</span></div>
+      <div class="m-info-item"><label>都城</label><span>${d.capital}</span></div>
+    </div>
+    <div class="m-desc">${d.desc}</div>
+    <div class="m-events">
+      <h4>◆ 重大事件</h4>
+      <ul>${d.events.map(e=>`<li>${e}</li>`).join('')}</ul>
+    </div>
+    <div class="m-figures">
+      <h4>◆ 代表人物</h4>
+      <div class="figures-list">${d.figures.map(f=>`<span>${f}</span>`).join('')}</div>
+    </div>
+    ${emps.length ? `
+    <div class="emp-toggle" id="empToggle" onclick="toggleEmp()">
+      <span class="emp-ico">👑</span>
+      <span class="emp-lbl">历代君主世系</span>
+      <span class="emp-cnt">${emps.length}位</span>
+      <span class="emp-arr">▼</span>
+    </div>
+    <div class="emp-list" id="empList">
+      <div class="emp-list-inner">
+        ${buildEmpList(emps)}
+      </div>
+    </div>` : ''}
+    <div class="music-bar">
+      <button class="btn-play" id="btnPlay" onclick="toggleMusic()">▶</button>
+      <div class="music-info">
+        <div class="music-title">🎵 ${d.name}·古韵</div>
+        <div class="music-sub">${drama}</div>
+      </div>
+      <div class="music-vol">
+        <label>🔊</label>
+        <input type="range" min="0" max="100" value="60" oninput="setVolume(this.value)">
+      </div>
+    </div>`;
+  overlay.classList.add('active');
+  document.body.style.overflow='hidden';
+}
+
+function buildEmpList(emps){
+  let html='';
+  emps.forEach((e,i)=>{
+    const isFounder = e[3]==='开国';
+    const isNotable = e[3]&&e[3]!=='开国';
+    const badge = isFounder ? '<span class="emp-badge">开国</span>' :
+                  isNotable ? `<span class="emp-badge" style="background:var(--red)">${e[3]}</span>` : '';
+    const detail = e[2] ? `<div class="emp-detail" id="ed${i}">${e[2]}</div>` : '';
+    html += `
+      <div class="emp-row${isFounder?' founder':''}" onclick="toggleEmpDetail(${i})">
+        ${badge}
+        <span class="emp-nm">${e[0]}</span>
+        <span class="emp-yr">${e[1]}</span>
+        ${e[2]?'<span class="emp-note">详情 ▸</span>':''}
+      </div>
+      ${detail}`;
+  });
+  return html;
+}
+
+function toggleEmp(){
+  const toggle = document.getElementById('empToggle');
+  const list = document.getElementById('empList');
+  empOpen = !empOpen;
+  toggle.classList.toggle('open',empOpen);
+  list.classList.toggle('open',empOpen);
+}
+
+function toggleEmpDetail(i){
+  const el = document.getElementById('ed'+i);
+  if(!el) return;
+  el.classList.toggle('open');
+}
+
+function closeModal(){
+  overlay.classList.remove('active');
+  document.body.style.overflow='';
+  stopMusic();
+  currentDynasty=null;
+}
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ============================================================
+   WEB AUDIO MUSIC ENGINE
+   ============================================================ */
+let audioCtx=null, masterGain=null, isPlaying=false, noteTimer=null, activeNodes=[];
+
+function initAudio(){
+  if(!audioCtx){
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    masterGain=audioCtx.createGain();
+    masterGain.gain.value=0.35;
+    masterGain.connect(audioCtx.destination);
+  }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+}
+
+function setVolume(v){ if(masterGain) masterGain.gain.value = v/100*0.6; }
+
+function stopMusic(){
+  isPlaying=false;
+  if(noteTimer){clearTimeout(noteTimer);noteTimer=null;}
+  activeNodes.forEach(n=>{try{n.stop()}catch(e){}});
+  activeNodes=[];
+  const btn=document.getElementById('btnPlay');
+  if(btn){btn.classList.remove('playing');btn.textContent='▶';}
+}
+
+function toggleMusic(){
+  initAudio();
+  if(isPlaying){stopMusic();return;}
+  if(!currentDynasty) return;
+  isPlaying=true;
+  const btn=document.getElementById('btnPlay');
+  btn.classList.add('playing');btn.textContent='⏸';
+  playMelody(currentDynasty.music);
+}
+
+function playMelody(cfg){
+  if(!isPlaying) return;
+  const {bpm,wave,notes,harm,drone}=cfg;
+  const beat=60/bpm;
+  let i=0, loop=0;
+  const MAX_LOOP=3;
+
+  function playNext(){
+    if(!isPlaying||loop>=MAX_LOOP){if(isPlaying&&loop<MAX_LOOP){}return;}
+    if(i>=notes.length){
+      i=0; loop++;
+      if(loop>=MAX_LOOP){stopMusic();return;}
+    }
+    const [freq,dur]=notes[i];
+    const now=audioCtx.currentTime;
+    const d=dur*beat;
+
+    // main note
+    const osc=audioCtx.createOscillator();
+    const env=audioCtx.createGain();
+    osc.type=wave;
+    osc.frequency.value=freq;
+    env.gain.setValueAtTime(0,now);
+    env.gain.linearRampToValueAtTime(0.3,now+Math.min(0.06,d*0.15));
+    env.gain.setValueAtTime(0.3,now+d*0.6);
+    env.gain.exponentialRampToValueAtTime(0.005,now+d*1.1);
+    osc.connect(env);env.connect(masterGain);
+    osc.start(now);osc.stop(now+d*1.2);
+    activeNodes.push(osc);
+
+    // harmony (fifth)
+    if(harm){
+      const o2=audioCtx.createOscillator();
+      const e2=audioCtx.createGain();
+      o2.type='sine';
+      o2.frequency.value=freq*harm*(1+Math.random()*0.003);
+      e2.gain.setValueAtTime(0,now);
+      e2.gain.linearRampToValueAtTime(0.08,now+0.08);
+      e2.gain.exponentialRampToValueAtTime(0.003,now+d);
+      o2.connect(e2);e2.connect(masterGain);
+      o2.start(now);o2.stop(now+d*1.1);
+      activeNodes.push(o2);
+    }
+
+    // drone on first note of phrase
+    if(drone&&i===0){
+      const o3=audioCtx.createOscillator();
+      const e3=audioCtx.createGain();
+      o3.type='sine';
+      o3.frequency.value=freq/2;
+      e3.gain.setValueAtTime(0,now);
+      e3.gain.linearRampToValueAtTime(0.1,now+0.3);
+      e3.gain.exponentialRampToValueAtTime(0.001,now+beat*notes.length*0.8);
+      o3.connect(e3);e3.connect(masterGain);
+      o3.start(now);o3.stop(now+beat*notes.length);
+      activeNodes.push(o3);
+    }
+
+    i++;
+    noteTimer=setTimeout(playNext,d*1000);
+  }
+  playNext();
+}
+
+/* ============================================================
+   PARTICLE BACKGROUND
+   ============================================================ */
+(function(){
+  const c=document.getElementById('particles');
+  const ctx=c.getContext('2d');
+  let W,H;
+  const particles=[];
+  const NUM=50;
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  window.addEventListener('resize',resize);resize();
+  for(let i=0;i<NUM;i++){
+    particles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.12,vy:-Math.random()*.18-.04,r:Math.random()*1.5+.4,a:Math.random()*.25+.05});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}
+      if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(201,168,76,${p.a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.style.animationPlayState='running';});
+},{threshold:0.1});
+document.querySelectorAll('.dynasty-node').forEach(n=>{
+  n.style.animationPlayState='paused';
+  observer.observe(n);
+});
+</script>
+</body>
+</html>
